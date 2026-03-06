@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP ABAP CDS Views — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #4ade80;
+    --accent3: #f59e0b;
+    --accent4: #f472b6;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1b2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0f1f3d 50%, #0a0e17 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(74,222,128,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    max-width: 800px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    margin-top: 16px;
+    max-width: 600px;
+  }
+
+  /* NAV */
+  .toc {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 16px 20px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+  /* SECTIONS */
+  .section {
+    padding: 60px 40px;
+    border-bottom: 1px solid rgba(30,58,95,0.4);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+  .section h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* PROSE */
+  .prose p { color: #94a3b8; margin-bottom: 16px; font-size: 0.95rem; }
+  .prose strong { color: var(--text); }
+  .prose ul { list-style: none; padding: 0; }
+  .prose ul li {
+    color: #94a3b8;
+    font-size: 0.93rem;
+    padding: 6px 0 6px 20px;
+    position: relative;
+  }
+  .prose ul li::before {
+    content: '▸';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 10px;
+    top: 8px;
+  }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .code-header {
+    background: rgba(30,58,95,0.5);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-header span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .code-header .lang-tag {
+    color: var(--muted);
+    font-size: 10px;
+    background: rgba(255,255,255,0.05);
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  pre {
+    padding: 20px 18px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  /* Syntax highlight */
+  .kw { color: #60a5fa; font-weight: 600; }
+  .ann { color: #f472b6; }
+  .str { color: #4ade80; }
+  .cmt { color: #475569; font-style: italic; }
+  .fn { color: #fb923c; }
+  .num { color: #a78bfa; }
+  .alias { color: #fbbf24; }
+  .type { color: #22d3ee; }
+
+  /* CARDS */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.blue::before { background: var(--accent); }
+  .card.green::before { background: var(--accent2); }
+  .card.amber::before { background: var(--accent3); }
+  .card.pink::before { background: var(--accent4); }
+  .card-icon { font-size: 1.5rem; margin-bottom: 12px; }
+  .card h3 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .card p { font-size: 0.85rem; color: #64748b; line-height: 1.6; }
+
+  /* CALLOUTS */
+  .callout {
+    border-left: 3px solid;
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+    margin: 20px 0;
+    font-size: 0.9rem;
+  }
+  .callout.info { border-color: var(--accent); background: rgba(0,212,255,0.05); color: #93c5fd; }
+  .callout.warn { border-color: var(--accent3); background: rgba(245,158,11,0.05); color: #fcd34d; }
+  .callout.tip { border-color: var(--accent2); background: rgba(74,222,128,0.05); color: #86efac; }
+  .callout.danger { border-color: var(--accent4); background: rgba(244,114,182,0.05); color: #f9a8d4; }
+  .callout strong { color: inherit; display: block; margin-bottom: 4px; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin: 20px 0; border-radius: 6px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: rgba(30,58,95,0.6);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  td { padding: 11px 16px; font-size: 0.88rem; color: #94a3b8; border-top: 1px solid rgba(30,58,95,0.4); }
+  tr:hover td { background: rgba(30,58,95,0.2); color: var(--text); }
+  td code { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 12px; background: rgba(0,212,255,0.08); padding: 2px 6px; border-radius: 3px; }
+
+  /* STEP LIST */
+  .steps { display: flex; flex-direction: column; gap: 20px; margin: 24px 0; }
+  .step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .step-num {
+    min-width: 40px;
+    height: 40px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .step-content h4 { color: #fff; font-size: 0.95rem; margin-bottom: 6px; }
+  .step-content p { color: #64748b; font-size: 0.87rem; }
+
+  /* ANNOTATION TYPES */
+  .ann-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 20px 0; }
+  .ann-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .ann-item code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent4); }
+  .ann-item p { font-size: 0.83rem; color: #64748b; margin-top: 6px; }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+    padding: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .flow-box {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    text-align: center;
+  }
+  .flow-arrow { color: var(--muted); font-size: 18px; }
+
+  /* COMPARISON */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .compare-col { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .compare-col h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .compare-col.old h4 { color: var(--accent3); }
+  .compare-col.new h4 { color: var(--accent2); }
+  .compare-col ul { list-style: none; }
+  .compare-col ul li { font-size: 0.85rem; color: #64748b; padding: 5px 0 5px 18px; position: relative; }
+  .compare-col.old ul li::before { content: '✗'; position: absolute; left: 0; color: var(--accent3); }
+  .compare-col.new ul li::before { content: '✓'; position: absolute; left: 0; color: var(--accent2); }
+
+  /* FOOTER */
+  .footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 600px) {
+    .hero, .section { padding: 40px 20px; }
+    .toc { padding: 0 20px; }
+    .compare { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">Expert Guide · SAP ABAP</div>
+  <h1>Core Data Services<br><span>CDS Views — Complete Mastery</span></h1>
+  <p>From fundamentals to advanced patterns: annotations, associations, OData exposure, authorization, ABAP CDS in S/4HANA & BTP.</p>
+</div>
+
+<!-- NAV -->
+<nav class="toc">
+  <a href="#s1">Intro</a>
+  <a href="#s2">Syntax</a>
+  <a href="#s3">Annotations</a>
+  <a href="#s4">Associations</a>
+  <a href="#s5">Aggregations</a>
+  <a href="#s6">Parameters</a>
+  <a href="#s7">Auth</a>
+  <a href="#s8">OData</a>
+  <a href="#s9">Hierarchy</a>
+  <a href="#s10">Patterns</a>
+  <a href="#s11">RAP</a>
+  <a href="#s12">Performance</a>
+  <a href="#s13">Roadmap</a>
+</nav>
+
+<!-- ===== SECTION 1: INTRO ===== -->
+<section class="section" id="s1">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>What Are CDS Views?</h2>
+    </div>
+    <div class="prose">
+      <p><strong>Core Data Services (CDS)</strong> is SAP's data modeling framework that allows you to define semantically rich data models directly in the database layer. CDS Views replace classical ABAP Open SQL views and bring the computation closer to the database — leveraging HANA's in-memory power.</p>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col old">
+        <h4>🕰 Classical Approach (Pre-CDS)</h4>
+        <ul>
+          <li>SE11 Database Views — no logic</li>
+          <li>ABAP program does all joins/aggregations</li>
+          <li>No semantic metadata or annotations</li>
+          <li>No automatic OData exposure</li>
+          <li>No built-in authorization check</li>
+          <li>Poor performance — data moved to ABAP layer</li>
+        </ul>
+      </div>
+      <div class="compare-col new">
+        <h4>⚡ CDS Approach</h4>
+        <ul>
+          <li>Rich SQL-like DDL with full join/union/aggregation</li>
+          <li>Push computation to HANA DB layer</li>
+          <li>Annotations embed semantic metadata</li>
+          <li>Auto OData V2/V4 via @OData.publish</li>
+          <li>Built-in DCL for row-level security</li>
+          <li>Reusable across RAP, Fiori, BW, Analytics</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card blue">
+        <div class="card-icon">📐</div>
+        <h3>Data Modeling</h3>
+        <p>Define entities, relationships, and data semantics in a single place. Foundation for all S/4HANA extensions.</p>
+      </div>
+      <div class="card green">
+        <div class="card-icon">⚡</div>
+        <h3>HANA-Optimized</h3>
+        <p>Operations execute at DB level. Aggregations, window functions, and joins run in HANA's columnar engine.</p>
+      </div>
+      <div class="card amber">
+        <div class="card-icon">🎯</div>
+        <h3>Annotation-Driven</h3>
+        <p>Annotations control UI behavior, OData exposure, analytics, authorization — no extra code needed.</p>
+      </div>
+      <div class="card pink">
+        <div class="card-icon">🔗</div>
+        <h3>RAP Foundation</h3>
+        <p>Every RAP application starts with CDS. Business Objects, Behavior Definitions, Service Bindings — all built on CDS.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <strong>📂 CDS File Types in ADT (Eclipse)</strong>
+      <code>.ddls</code> — CDS View / View Entity definition &nbsp;|&nbsp;
+      <code>.dcls</code> — DCL (Authorization/Access Control) &nbsp;|&nbsp;
+      <code>.ddlx</code> — CDS Metadata Extension
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2: SYNTAX ===== -->
+<section class="section" id="s2">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>CDS Syntax — Building Blocks</h2>
+    </div>
+
+    <div class="prose"><p><strong>Evolution of CDS syntax:</strong> SAP introduced <em>CDS View Entities</em> (DEFINE VIEW ENTITY) as the modern replacement for classic CDS Views (DEFINE VIEW). Always prefer View Entities in new development.</p></div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Basic CDS View Entity</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="ann">@AbapCatalog.viewEnhancementCategory</span>: [<span class="str">#NONE</span>]
+<span class="ann">@AccessControl.authorizationCheck</span>: <span class="str">#CHECK</span>
+<span class="ann">@EndUserText.label</span>: <span class="str">'Sales Order Items'</span>
+<span class="ann">@Metadata.ignorePropagatedAnnotations</span>: <span class="kw">true</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesOrderItem</span>
+  <span class="kw">as select from</span> <span class="type">vbap</span> <span class="kw">as</span> SalesItem
+
+  <span class="cmt">-- Composition: header data</span>
+  <span class="kw">association [0..1] to</span> <span class="type">ZI_SalesOrderHeader</span> <span class="kw">as</span> _Header
+    <span class="kw">on</span> $projection.SalesOrder = _Header.SalesOrder
+
+{
+  <span class="cmt">-- Key fields</span>
+  <span class="kw">key</span> SalesItem.vbeln    <span class="kw">as</span> <span class="alias">SalesOrder</span>,
+  <span class="kw">key</span> SalesItem.posnr    <span class="kw">as</span> <span class="alias">SalesOrderItem</span>,
+
+  <span class="cmt">-- Material and quantity</span>
+      SalesItem.matnr    <span class="kw">as</span> <span class="alias">Material</span>,
+      SalesItem.arktx    <span class="kw">as</span> <span class="alias">ItemDescription</span>,
+      SalesItem.kwmeng   <span class="kw">as</span> <span class="alias">OrderQuantity</span>,
+      SalesItem.vrkme    <span class="kw">as</span> <span class="alias">SalesUnit</span>,
+      SalesItem.netwr    <span class="kw">as</span> <span class="alias">NetAmount</span>,
+      SalesItem.waerk    <span class="kw">as</span> <span class="alias">Currency</span>,
+
+  <span class="cmt">-- Expose association</span>
+      _Header
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>JOIN Types in CDS</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesDocumentJoins</span>
+  <span class="kw">as select from</span> <span class="type">vbak</span> <span class="kw">as</span> Header
+
+  <span class="cmt">-- INNER JOIN (default)</span>
+  <span class="kw">inner join</span> <span class="type">vbap</span> <span class="kw">as</span> Item
+    <span class="kw">on</span> Header.vbeln = Item.vbeln
+
+  <span class="cmt">-- LEFT OUTER JOIN</span>
+  <span class="kw">left outer join</span> <span class="type">vbkd</span> <span class="kw">as</span> BizData
+    <span class="kw">on</span>  Header.vbeln = BizData.vbeln
+    <span class="kw">and</span> BizData.posnr = <span class="str">'000000'</span>
+
+  <span class="cmt">-- Join with text table using LANGUAGE</span>
+  <span class="kw">left outer join</span> <span class="type">t005t</span> <span class="kw">as</span> CountryText
+    <span class="kw">on</span>  CountryText.land1  = Header.land1
+    <span class="kw">and</span> CountryText.spras  = $session.system_language
+
+{
+  <span class="kw">key</span> Header.vbeln      <span class="kw">as</span> <span class="alias">SalesOrder</span>,
+  <span class="kw">key</span> Item.posnr        <span class="kw">as</span> <span class="alias">SalesOrderItem</span>,
+      Item.matnr         <span class="kw">as</span> <span class="alias">Material</span>,
+      BizData.bstkd      <span class="kw">as</span> <span class="alias">PurchaseOrderByCustomer</span>,
+      CountryText.landx  <span class="kw">as</span> <span class="alias">CountryName</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Expressions, CASE, CAST, COALESCE</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesOrderStatus</span>
+  <span class="kw">as select from</span> <span class="type">vbak</span>
+{
+  <span class="kw">key</span> vbeln  <span class="kw">as</span> <span class="alias">SalesOrder</span>,
+
+  <span class="cmt">-- CASE expression</span>
+  <span class="kw">case</span> gbstk
+    <span class="kw">when</span> <span class="str">'A'</span> <span class="kw">then</span> <span class="str">'Open'</span>
+    <span class="kw">when</span> <span class="str">'B'</span> <span class="kw">then</span> <span class="str">'Partially Processed'</span>
+    <span class="kw">when</span> <span class="str">'C'</span> <span class="kw">then</span> <span class="str">'Fully Processed'</span>
+    <span class="kw">else</span>        <span class="str">'Not Relevant'</span>
+  <span class="kw">end</span>                           <span class="kw">as</span> <span class="alias">OverallStatus</span>,
+
+  <span class="cmt">-- CAST: convert type</span>
+  <span class="fn">cast</span>(netwr <span class="kw">as</span> <span class="type">abap.dec</span>(<span class="num">16</span>,<span class="num">2</span>))  <span class="kw">as</span> <span class="alias">NetAmount</span>,
+
+  <span class="cmt">-- COALESCE: null handling</span>
+  <span class="fn">coalesce</span>(bstnk, <span class="str">'N/A'</span>)         <span class="kw">as</span> <span class="alias">CustomerPO</span>,
+
+  <span class="cmt">-- CONCAT</span>
+  <span class="fn">concat</span>(<span class="fn">concat</span>(ernam, <span class="str">' - '</span>), erdat) <span class="kw">as</span> <span class="alias">CreatedByDate</span>,
+
+  <span class="cmt">-- Arithmetic</span>
+  netwr * <span class="num">1.18</span>                   <span class="kw">as</span> <span class="alias">AmountWithGST</span>,
+
+  <span class="cmt">-- Currency/quantity reference (mandatory for Fiori)</span>
+  <span class="ann">@Semantics.amount.currencyCode</span>: <span class="str">'Currency'</span>
+      netwr                      <span class="kw">as</span> <span class="alias">Amount</span>,
+  <span class="ann">@Semantics.currencyCode</span>: <span class="kw">true</span>
+      waerk                      <span class="kw">as</span> <span class="alias">Currency</span>
+}
+</pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Concept</th><th>Syntax</th><th>Note</th></tr>
+        <tr><td>System Variable – Language</td><td><code>$session.system_language</code></td><td>Current logon language</td></tr>
+        <tr><td>System Variable – Client</td><td><code>$session.client</code></td><td>Current client (for cross-client views)</td></tr>
+        <tr><td>System Variable – User</td><td><code>$session.user</code></td><td>Logon user ID</td></tr>
+        <tr><td>Literal String</td><td><code>'ACTIVE'</code></td><td>Single quotes</td></tr>
+        <tr><td>Literal Number</td><td><code>1, 1.5, 0</code></td><td>No quotes</td></tr>
+        <tr><td>Null Literal</td><td><code>null</code></td><td>Used in LEFT JOIN scenarios</td></tr>
+        <tr><td>Projection field ref</td><td><code>$projection.FieldName</code></td><td>Used in ON conditions for associations</td></tr>
+        <tr><td>Abstract Type</td><td><code>abap.char(10), abap.dec(16,2)</code></td><td>Used in CAST</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: ANNOTATIONS ===== -->
+<section class="section" id="s3">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Annotations — The Power of CDS</h2>
+    </div>
+    <div class="prose"><p>Annotations are <strong>metadata decorators</strong> that give instructions to the ABAP runtime, Fiori UI, OData framework, analytics engine, and more — without any additional code.</p></div>
+
+    <div class="code-block">
+      <div class="code-header"><span>View-Level Annotations</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="cmt">-- ABAP Catalog settings</span>
+<span class="ann">@AbapCatalog.viewEnhancementCategory</span>: [<span class="str">#NONE</span>]        <span class="cmt">-- No enhancements</span>
+<span class="ann">@AbapCatalog.sqlViewName</span>: <span class="str">'ZV_SOITEM'</span>               <span class="cmt">-- Classic SE11 view name (CDS View only)</span>
+<span class="ann">@AbapCatalog.compiler.compareFilter</span>: <span class="kw">true</span>
+
+<span class="cmt">-- Authorization</span>
+<span class="ann">@AccessControl.authorizationCheck</span>: <span class="str">#CHECK</span>           <span class="cmt">-- DCL file must exist</span>
+<span class="ann">@AccessControl.authorizationCheck</span>: <span class="str">#NOT_REQUIRED</span>    <span class="cmt">-- No auth check (dev only!)</span>
+<span class="ann">@AccessControl.authorizationCheck</span>: <span class="str">#PRIVILEGED_ONLY</span> <span class="cmt">-- Internal use only</span>
+
+<span class="cmt">-- End User Text</span>
+<span class="ann">@EndUserText.label</span>: <span class="str">'Sales Order Items'</span>
+
+<span class="cmt">-- OData Exposure (V2 - SEGW based)</span>
+<span class="ann">@OData.publish</span>: <span class="kw">true</span>
+
+<span class="cmt">-- Search</span>
+<span class="ann">@Search.searchable</span>: <span class="kw">true</span>
+
+<span class="cmt">-- Analytics (for BW/Embedded Analytics)</span>
+<span class="ann">@Analytics.dataCategory</span>: <span class="str">#CUBE</span>                     <span class="cmt">-- or #FACT, #DIMENSION</span>
+<span class="ann">@Analytics.dataExtraction.enabled</span>: <span class="kw">true</span>
+
+<span class="cmt">-- Object Model</span>
+<span class="ann">@ObjectModel.compositionRoot</span>: <span class="kw">true</span>
+<span class="ann">@ObjectModel.transactionalProcessingEnabled</span>: <span class="kw">true</span>
+
+<span class="cmt">-- VDM classification</span>
+<span class="ann">@VDM.viewType</span>: <span class="str">#BASIC</span>                             <span class="cmt">-- or #COMPOSITE, #CONSUMPTION</span>
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Field-Level Annotations</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+{
+  <span class="cmt">-- Semantic annotations</span>
+  <span class="ann">@Semantics.amount.currencyCode</span>: <span class="str">'Currency'</span>
+  netwr          <span class="kw">as</span> <span class="alias">NetAmount</span>,
+
+  <span class="ann">@Semantics.currencyCode</span>: <span class="kw">true</span>
+  waerk          <span class="kw">as</span> <span class="alias">Currency</span>,
+
+  <span class="ann">@Semantics.quantity.unitOfMeasure</span>: <span class="str">'SalesUnit'</span>
+  kwmeng         <span class="kw">as</span> <span class="alias">OrderQuantity</span>,
+
+  <span class="ann">@Semantics.unitOfMeasure</span>: <span class="kw">true</span>
+  vrkme          <span class="kw">as</span> <span class="alias">SalesUnit</span>,
+
+  <span class="cmt">-- UI-relevant</span>
+  <span class="ann">@EndUserText.label</span>: <span class="str">'Customer PO Number'</span>
+  <span class="ann">@EndUserText.quickInfo</span>: <span class="str">'Purchase Order number from customer'</span>
+  bstnk          <span class="kw">as</span> <span class="alias">CustomerPO</span>,
+
+  <span class="cmt">-- Consumption (Fiori UI)</span>
+  <span class="ann">@Consumption.filter.selectionType</span>: <span class="str">#RANGE</span>
+  <span class="ann">@Consumption.filter.mandatory</span>: <span class="kw">true</span>
+  erdat          <span class="kw">as</span> <span class="alias">CreationDate</span>,
+
+  <span class="cmt">-- OData field behavior</span>
+  <span class="ann">@OData.Type</span>: <span class="str">'Edm.DateTimeOffset'</span>
+  aedat          <span class="kw">as</span> <span class="alias">LastChangedDate</span>,
+
+  <span class="cmt">-- Search</span>
+  <span class="ann">@Search.defaultSearchElement</span>: <span class="kw">true</span>
+  <span class="ann">@Search.ranking</span>: <span class="str">#HIGH</span>
+  kunnr          <span class="kw">as</span> <span class="alias">Customer</span>
+}
+</pre>
+    </div>
+
+    <div class="ann-grid">
+      <div class="ann-item"><code>@AbapCatalog.*</code><p>Controls dictionary view generation, buffering, and SQL view name mapping.</p></div>
+      <div class="ann-item"><code>@AccessControl.*</code><p>Determines how row-level authorization (DCL) is applied to the view.</p></div>
+      <div class="ann-item"><code>@Semantics.*</code><p>Declares field meaning: currency codes, units of measure, business dates, etc.</p></div>
+      <div class="ann-item"><code>@ObjectModel.*</code><p>Marks entities as part of a business object graph — used in RAP and VDM.</p></div>
+      <div class="ann-item"><code>@Analytics.*</code><p>Exposes the view as an analytical query for embedded analytics or BW extraction.</p></div>
+      <div class="ann-item"><code>@Consumption.*</code><p>Controls filter behavior, mandatory fields, and value help in Fiori apps.</p></div>
+      <div class="ann-item"><code>@VDM.*</code><p>Virtual Data Model classification: Basic, Composite, or Consumption layer.</p></div>
+      <div class="ann-item"><code>@UI.*</code><p>Defines UI rendering: list columns, header info, field groups, charts (in Metadata Extensions).</p></div>
+      <div class="ann-item"><code>@OData.*</code><p>Controls OData publishing, entity names, field types, and V4 service exposure.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: ASSOCIATIONS ===== -->
+<section class="section" id="s4">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Associations — Lazy Joins</h2>
+    </div>
+    <div class="prose">
+      <p>Associations are <strong>named, lazy relationships</strong> between CDS entities. Unlike JOINs, associations are only executed when explicitly used (exposed in the field list or navigated). This makes them fundamental to VDM layer composition.</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Defining & Using Associations</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesOrder</span>
+  <span class="kw">as select from</span> <span class="type">vbak</span>
+
+  <span class="cmt">-- [1] = exactly one, [0..1] = zero or one, [0..*] = zero to many</span>
+  <span class="kw">association [1]   to</span> <span class="type">ZI_Customer</span>        <span class="kw">as</span> _Customer
+    <span class="kw">on</span> $projection.Customer = _Customer.Customer
+
+  <span class="kw">association [0..*] to</span> <span class="type">ZI_SalesOrderItem</span>  <span class="kw">as</span> _Items
+    <span class="kw">on</span> $projection.SalesOrder = _Items.SalesOrder
+
+  <span class="kw">association [0..1] to</span> <span class="type">ZI_SalesOrg</span>       <span class="kw">as</span> _SalesOrg
+    <span class="kw">on</span>  $projection.SalesOrg = _SalesOrg.SalesOrganization
+    <span class="kw">and</span> $projection.DistChannel = _SalesOrg.DistributionChannel
+
+  <span class="cmt">-- Text association (common pattern)</span>
+  <span class="kw">association [0..1] to</span> <span class="type">I_SalesDocumentTypeText</span> <span class="kw">as</span> _DocTypeText
+    <span class="kw">on</span>  $projection.SalesDocumentType = _DocTypeText.SalesDocumentType
+    <span class="kw">and</span> _DocTypeText.Language = $session.system_language
+
+{
+  <span class="kw">key</span> vbeln  <span class="kw">as</span> <span class="alias">SalesOrder</span>,
+      kunnr  <span class="kw">as</span> <span class="alias">Customer</span>,
+      vkorg  <span class="kw">as</span> <span class="alias">SalesOrg</span>,
+      vtweg  <span class="kw">as</span> <span class="alias">DistChannel</span>,
+      auart  <span class="kw">as</span> <span class="alias">SalesDocumentType</span>,
+
+  <span class="cmt">-- Expose associations (makes them navigable via OData)</span>
+      _Customer,
+      _Items,
+      _SalesOrg,
+      _DocTypeText
+}
+</pre>
+    </div>
+
+    <div class="callout tip">
+      <strong>💡 Convention: Prefix association names with underscore _</strong>
+      This is SAP's standard naming convention. It signals that the field is an association path, not a data field. Always expose associations you want navigable from OData or consumption views.
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Using Associations in Consumption Views (Path Expressions)</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZC_SalesOrderDisplay</span>
+  <span class="kw">as select from</span> <span class="type">ZI_SalesOrder</span> <span class="kw">as</span> SO
+
+  <span class="cmt">-- Navigate through associations using path expressions</span>
+  <span class="kw">association [0..*] to</span> <span class="type">ZI_SalesOrderItem</span> <span class="kw">as</span> _Items
+    <span class="kw">on</span> $projection.SalesOrder = _Items.SalesOrder
+
+{
+  <span class="kw">key</span> SO.SalesOrder,
+
+  <span class="cmt">-- Path expression: navigate via association</span>
+      SO._Customer.CustomerName     <span class="kw">as</span> <span class="alias">CustomerName</span>,
+      SO._Customer.Country          <span class="kw">as</span> <span class="alias">CustomerCountry</span>,
+      SO._SalesOrg.SalesOrgName     <span class="kw">as</span> <span class="alias">SalesOrgName</span>,
+      SO._DocTypeText.SalesDocumentTypeName <span class="kw">as</span> <span class="alias">DocTypeName</span>,
+
+      _Items
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: AGGREGATIONS ===== -->
+<section class="section" id="s5">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Aggregations, UNION & Window Functions</h2>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>GROUP BY / Aggregation View</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="ann">@Analytics.dataCategory</span>: <span class="str">#CUBE</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesOrderCube</span>
+  <span class="kw">as select from</span> <span class="type">vbap</span> <span class="kw">as</span> Item
+  <span class="kw">inner join</span> <span class="type">vbak</span> <span class="kw">as</span> Header <span class="kw">on</span> Header.vbeln = Item.vbeln
+{
+      Header.vkorg        <span class="kw">as</span> <span class="alias">SalesOrg</span>,
+      Header.vtweg        <span class="kw">as</span> <span class="alias">DistChannel</span>,
+      Item.matnr          <span class="kw">as</span> <span class="alias">Material</span>,
+      Header.erdat        <span class="kw">as</span> <span class="alias">CreationDate</span>,
+
+  <span class="cmt">-- Aggregation functions</span>
+      <span class="fn">sum</span>(Item.netwr)     <span class="kw">as</span> <span class="alias">TotalNetAmount</span>,
+      <span class="fn">sum</span>(Item.kwmeng)    <span class="kw">as</span> <span class="alias">TotalQuantity</span>,
+      <span class="fn">count</span>(*)            <span class="kw">as</span> <span class="alias">NumberOfItems</span>,
+      <span class="fn">avg</span>(Item.netwr)     <span class="kw">as</span> <span class="alias">AverageAmount</span>,
+      <span class="fn">min</span>(Item.netwr)     <span class="kw">as</span> <span class="alias">MinAmount</span>,
+      <span class="fn">max</span>(Item.netwr)     <span class="kw">as</span> <span class="alias">MaxAmount</span>
+}
+<span class="kw">group by</span>
+      Header.vkorg,
+      Header.vtweg,
+      Item.matnr,
+      Header.erdat
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>UNION ALL</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZI_InvoiceUnion</span>
+  <span class="kw">as select from</span> <span class="type">vbrk</span> <span class="kw">as</span> Billing
+{
+  <span class="kw">key</span> Billing.vbeln   <span class="kw">as</span> <span class="alias">Document</span>,
+      <span class="str">'BILLING'</span>        <span class="kw">as</span> <span class="alias">DocCategory</span>,
+      Billing.netwr    <span class="kw">as</span> <span class="alias">Amount</span>,
+      Billing.fkdat    <span class="kw">as</span> <span class="alias">DocumentDate</span>
+}
+<span class="kw">union all</span>
+  <span class="kw">select from</span> <span class="type">vbak</span> <span class="kw">as</span> SalesOrder
+{
+  <span class="kw">key</span> SalesOrder.vbeln  <span class="kw">as</span> <span class="alias">Document</span>,
+      <span class="str">'SALESORDER'</span>       <span class="kw">as</span> <span class="alias">DocCategory</span>,
+      SalesOrder.netwr   <span class="kw">as</span> <span class="alias">Amount</span>,
+      SalesOrder.erdat   <span class="kw">as</span> <span class="alias">DocumentDate</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Window Functions (Analytic Functions)</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesRanking</span>
+  <span class="kw">as select from</span> <span class="type">vbap</span>
+{
+  <span class="kw">key</span> vbeln  <span class="kw">as</span> <span class="alias">SalesOrder</span>,
+  <span class="kw">key</span> posnr  <span class="kw">as</span> <span class="alias">Item</span>,
+      matnr  <span class="kw">as</span> <span class="alias">Material</span>,
+      netwr  <span class="kw">as</span> <span class="alias">NetAmount</span>,
+
+  <span class="cmt">-- ROW_NUMBER: unique sequential number</span>
+      <span class="fn">row_number</span>() <span class="kw">over</span>(
+        <span class="kw">partition by</span> matnr
+        <span class="kw">order by</span> netwr <span class="kw">descending</span>
+      )               <span class="kw">as</span> <span class="alias">RankByMaterial</span>,
+
+  <span class="cmt">-- RANK: same rank for ties</span>
+      <span class="fn">rank</span>() <span class="kw">over</span>(
+        <span class="kw">order by</span> netwr <span class="kw">descending</span>
+      )               <span class="kw">as</span> <span class="alias">OverallRank</span>,
+
+  <span class="cmt">-- Running total</span>
+      <span class="fn">sum</span>(netwr) <span class="kw">over</span>(
+        <span class="kw">partition by</span> matnr
+        <span class="kw">order by</span> erdat
+        <span class="kw">rows between unbounded preceding and current row</span>
+      )               <span class="kw">as</span> <span class="alias">RunningTotal</span>,
+
+  <span class="cmt">-- LEAD/LAG: compare with previous/next row</span>
+      <span class="fn">lag</span>(netwr, <span class="num">1</span>, <span class="num">0</span>) <span class="kw">over</span>(
+        <span class="kw">partition by</span> matnr
+        <span class="kw">order by</span> erdat
+      )               <span class="kw">as</span> <span class="alias">PreviousAmount</span>
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 6: PARAMETERS ===== -->
+<section class="section" id="s6">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>CDS View Parameters</h2>
+    </div>
+    <div class="prose"><p>Parameters allow <strong>runtime values</strong> to be passed into CDS views — used for date-effective views, fiscal periods, or filtering without hardcoding.</p></div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Parameterized CDS View Entity</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="kw">define view entity</span> <span class="alias">ZI_StockByDate</span>
+  <span class="kw">with parameters</span>
+    P_KeyDate   : <span class="type">abap.dats</span>,       <span class="cmt">-- Date parameter</span>
+    P_Plant     : <span class="type">werks_d</span>,          <span class="cmt">-- Plant (domain type)</span>
+    P_ValType   : <span class="type">bwtar_d</span>
+
+  <span class="kw">as select from</span> <span class="type">mbewh</span> <span class="kw">as</span> Stock
+    <span class="kw">inner join</span> <span class="type">mara</span> <span class="kw">as</span> Material <span class="kw">on</span> Material.matnr = Stock.matnr
+
+{
+  <span class="kw">key</span> Stock.matnr     <span class="kw">as</span> <span class="alias">Material</span>,
+  <span class="kw">key</span> Stock.werks     <span class="kw">as</span> <span class="alias">Plant</span>,
+      Stock.lbkum     <span class="kw">as</span> <span class="alias">TotalStock</span>,
+      Stock.salk3     <span class="kw">as</span> <span class="alias">StockValue</span>,
+      Material.mtart  <span class="kw">as</span> <span class="alias">MaterialType</span>
+}
+<span class="kw">where</span>
+  Stock.lfgja = <span class="fn">substring</span>($parameters.P_KeyDate, <span class="num">1</span>, <span class="num">4</span>)   <span class="cmt">-- Year from date</span>
+  <span class="kw">and</span> Stock.werks = $parameters.P_Plant
+  <span class="kw">and</span> Stock.bwtar = $parameters.P_ValType
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Calling Parameterized View from ABAP</span><span class="lang-tag">ABAP</span></div>
+      <pre>
+<span class="cmt">" SELECT from parameterized CDS view</span>
+<span class="kw">SELECT</span> *
+  <span class="kw">FROM</span> <span class="type">ZI_StockByDate</span>(
+    P_KeyDate = @sy-datum,
+    P_Plant   = <span class="str">'1000'</span>,
+    P_ValType = <span class="str">' '</span>
+  )
+  <span class="kw">INTO TABLE</span> @DATA(lt_stock).
+
+<span class="cmt">" Or with variable</span>
+DATA lv_date TYPE abap.dats VALUE '20240101'.
+<span class="kw">SELECT</span> Material, Plant, TotalStock
+  <span class="kw">FROM</span> <span class="type">ZI_StockByDate</span>(
+    P_KeyDate = @lv_date,
+    P_Plant   = <span class="str">'1000'</span>,
+    P_ValType = <span class="str">' '</span>
+  )
+  <span class="kw">WHERE</span> MaterialType = <span class="str">'FERT'</span>
+  <span class="kw">INTO TABLE</span> @DATA(lt_finished).
+</pre>
+    </div>
+
+    <div class="callout warn">
+      <strong>⚠️ Important: Parameter Propagation</strong>
+      When a parameterized view is used inside another CDS view, you must pass the parameters explicitly using the same $parameters.XXX syntax, or wrap in a view with default values.
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 7: AUTHORIZATION ===== -->
+<section class="section" id="s7">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Authorization — DCL Files</h2>
+    </div>
+    <div class="prose">
+      <p><strong>Data Control Language (DCL)</strong> implements row-level security for CDS views. It filters data returned based on the user's authorization objects — without any ABAP code in programs.</p>
+    </div>
+
+    <div class="flow">
+      <div class="flow-box">User calls CDS View</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">@AccessControl.authorizationCheck: #CHECK</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">DCL File evaluated</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Auth Objects checked</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">WHERE clause injected</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Filtered result</div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>DCL File — Access Control Definition</span><span class="lang-tag">DCLS</span></div>
+      <pre>
+<span class="ann">@MappingRole</span>: <span class="kw">true</span>
+<span class="kw">define role</span> <span class="alias">ZI_SalesOrder</span> {
+  <span class="kw">grant select on</span> <span class="type">ZI_SalesOrder</span>
+  <span class="kw">where</span> (SalesOrg, DistChannel, Division)
+    = <span class="fn">aspect</span> <span class="type">pfcg_auth</span>(V_VBAK_VKO,
+                         VKORG, VTWEG, SPART,
+                         ACTVT = <span class="str">'03'</span>);  <span class="cmt">-- 03 = Display</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>DCL with Multiple Conditions</span><span class="lang-tag">DCLS</span></div>
+      <pre>
+<span class="ann">@MappingRole</span>: <span class="kw">true</span>
+<span class="kw">define role</span> <span class="alias">ZI_PurchaseOrder</span> {
+  <span class="kw">grant select on</span> <span class="type">ZI_PurchaseOrder</span>
+  <span class="kw">where</span> (CompanyCode) = <span class="fn">aspect</span> <span class="type">pfcg_auth</span>(F_BKPF_BUK,
+                                           BUKRS,
+                                           ACTVT = <span class="str">'03'</span>)
+    <span class="kw">and</span> (PurchOrg) = <span class="fn">aspect</span> <span class="type">pfcg_auth</span>(M_BEST_EKO,
+                                         EKORG,
+                                         ACTVT = <span class="str">'03'</span>);
+}
+</pre>
+    </div>
+
+    <div class="callout info">
+      <strong>📌 DCL File Naming Convention</strong>
+      The DCL role name MUST match the CDS view entity name exactly. If your view is <code>ZI_SalesOrder</code>, the DCL role must also be named <code>ZI_SalesOrder</code>.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Authorization Check Value</th><th>Behavior</th><th>When to Use</th></tr>
+        <tr><td><code>#CHECK</code></td><td>DCL must exist and is evaluated</td><td>Production use — always use this</td></tr>
+        <tr><td><code>#NOT_REQUIRED</code></td><td>No auth check, full data returned</td><td>Internal interfaces, non-sensitive data</td></tr>
+        <tr><td><code>#PRIVILEGED_ONLY</code></td><td>Can only be called in privileged mode</td><td>Technical/background processing</td></tr>
+        <tr><td><code>#INHERITED</code></td><td>Inherits from underlying view</td><td>Projection views on top of base views</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 8: ODATA ===== -->
+<section class="section" id="s8">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>OData Exposure — Fiori & APIs</h2>
+    </div>
+
+    <div class="prose"><p>CDS views form the backbone of SAP OData services. There are two paths: <strong>OData V2 via @OData.publish</strong> (auto-registration in SEGW) and <strong>OData V4 via RAP Service Binding</strong> (modern approach).</p></div>
+
+    <div class="code-block">
+      <div class="code-header"><span>OData V2 — Simple Publish (Legacy/Quick)</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="ann">@OData.publish</span>: <span class="kw">true</span>   <span class="cmt">-- Auto-creates OData V2 service in /IWFND/MAINT_SERVICE</span>
+
+<span class="ann">@OData.entityType.name</span>: <span class="str">'SalesOrderType'</span>  <span class="cmt">-- Custom entity type name</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZC_SalesOrderOData</span>
+  <span class="kw">as select from</span> <span class="type">ZI_SalesOrder</span>
+{
+  <span class="kw">key</span> SalesOrder,
+      Customer,
+      SalesOrg,
+      NetAmount,
+      Currency,
+      CreationDate,
+      _Items      <span class="cmt">-- Navigation property in OData</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>OData V4 — RAP Service Binding Approach</span><span class="lang-tag">DDLS + Behavior</span></div>
+      <pre>
+<span class="cmt">-- 1. Consumption View (Projection)</span>
+<span class="ann">@Metadata.layer</span>: <span class="str">#CUSTOMER</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZC_SalesOrderTP</span>
+  <span class="kw">provider contract</span> transactional_query   <span class="cmt">-- RAP BO Projection</span>
+  <span class="kw">as projection on</span> <span class="type">ZR_SalesOrderTP</span>        <span class="cmt">-- Root BO view</span>
+{
+  <span class="kw">key</span> SalesOrderUUID,
+  <span class="kw">key</span> SalesOrder,
+      Customer,
+      NetAmount,
+      _Items : redirected to composition child <span class="type">ZC_SalesOrderItemTP</span>
+}
+
+<span class="cmt">-- 2. Service Definition (SRVD)</span>
+<span class="kw">define service</span> <span class="alias">ZUI_SalesOrder_O4</span> {
+  <span class="kw">expose</span> <span class="type">ZC_SalesOrderTP</span>     <span class="kw">as</span> SalesOrder;
+  <span class="kw">expose</span> <span class="type">ZC_SalesOrderItemTP</span> <span class="kw">as</span> SalesOrderItem;
+  <span class="kw">expose</span> <span class="type">ZC_CustomerVH</span>       <span class="kw">as</span> CustomerValueHelp;
+}
+
+<span class="cmt">-- 3. Service Binding (SRVB) created in ADT:
+   Type: OData V4 - UI / OData V4 - Web API
+   Activate → Get service URL for Fiori or API consumer</span>
+</pre>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content"><h4>Create Interface (BO) CDS View</h4><p>Prefix ZI_ or ZR_ — raw data model, no UI annotations. @AccessControl.authorizationCheck: #CHECK required.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content"><h4>Create Consumption (Projection) CDS View</h4><p>Prefix ZC_ — add @UI annotations, @Consumption annotations, restrict/rename fields for UI.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content"><h4>Create Metadata Extension (DDLX)</h4><p>Separate file for @UI annotations — list reports, object page layout, field groups, facets.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-content"><h4>Create Service Definition (SRVD)</h4><p>List all entities, value helps, and navigation targets to expose via OData.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">05</div>
+        <div class="step-content"><h4>Create Service Binding (SRVB)</h4><p>Choose OData V2/V4 and UI/API type. Activate and publish. For UI apps, launch the Fiori Elements preview directly from ADT.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 9: HIERARCHY ===== -->
+<section class="section" id="s9">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>VDM Layering Strategy</h2>
+    </div>
+
+    <div class="prose"><p>SAP's <strong>Virtual Data Model (VDM)</strong> organizes CDS views into three clean layers. This ensures reusability, separation of concerns, and maintainability across the landscape.</p></div>
+
+    <div class="cards">
+      <div class="card blue">
+        <div class="card-icon">🔵</div>
+        <h3>Basic Views (ZI_*)</h3>
+        <p>Direct access to a single database table or cluster. No UI annotations. Maximum reusability. Think of them as OO classes — exposed via associations to Composite Views.</p>
+      </div>
+      <div class="card amber">
+        <div class="card-icon">🟡</div>
+        <h3>Composite Views (ZI_* / ZR_*)</h3>
+        <p>Join multiple Basic Views. Add calculated fields, business logic, currency/unit semantics. Also called Interface Views. Still no UI-specific annotations.</p>
+      </div>
+      <div class="card green">
+        <div class="card-icon">🟢</div>
+        <h3>Consumption Views (ZC_*)</h3>
+        <p>Purpose-built for a specific app or API. Add @UI annotations, restrict fields, expose value helps. Always project on top of Composite/Interface views — never directly on tables.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>VDM Layer Example — Three-Tier Stack</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="cmt">-- LAYER 1: Basic View → Single table</span>
+<span class="ann">@VDM.viewType</span>: <span class="str">#BASIC</span>
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesOrderBasic</span>
+  <span class="kw">as select from</span> <span class="type">vbak</span>
+{ <span class="kw">key</span> vbeln <span class="kw">as</span> <span class="alias">SalesOrder</span>, kunnr <span class="kw">as</span> <span class="alias">Customer</span>, netwr <span class="kw">as</span> <span class="alias">NetAmount</span>,
+  waerk <span class="kw">as</span> <span class="alias">Currency</span>, vkorg <span class="kw">as</span> <span class="alias">SalesOrg</span>, erdat <span class="kw">as</span> <span class="alias">CreationDate</span> }
+
+<span class="cmt">-- LAYER 2: Composite View → Joins, semantics</span>
+<span class="ann">@VDM.viewType</span>: <span class="str">#COMPOSITE</span>
+<span class="ann">@ObjectModel.compositionRoot</span>: <span class="kw">true</span>
+<span class="kw">define view entity</span> <span class="alias">ZI_SalesOrderComposite</span>
+  <span class="kw">as select from</span> <span class="type">ZI_SalesOrderBasic</span> <span class="kw">as</span> SO
+  <span class="kw">association [0..*] to</span> <span class="type">ZI_SalesOrderItemBasic</span> <span class="kw">as</span> _Items
+    <span class="kw">on</span> $projection.SalesOrder = _Items.SalesOrder
+  <span class="kw">association [0..1] to</span> <span class="type">I_Customer</span> <span class="kw">as</span> _Customer
+    <span class="kw">on</span> $projection.Customer = _Customer.Customer
+{
+  <span class="kw">key</span> SO.SalesOrder,
+      SO.Customer,
+      <span class="ann">@Semantics.amount.currencyCode</span>: <span class="str">'Currency'</span>
+      SO.NetAmount,
+      <span class="ann">@Semantics.currencyCode</span>: <span class="kw">true</span>
+      SO.Currency,
+      SO.SalesOrg,
+      SO.CreationDate,
+      _Items,
+      _Customer
+}
+
+<span class="cmt">-- LAYER 3: Consumption View → UI-ready</span>
+<span class="ann">@VDM.viewType</span>: <span class="str">#CONSUMPTION</span>
+<span class="ann">@Metadata.layer</span>: <span class="str">#CUSTOMER</span>
+<span class="kw">define view entity</span> <span class="alias">ZC_SalesOrderList</span>
+  <span class="kw">as projection on</span> <span class="type">ZI_SalesOrderComposite</span>
+{
+  <span class="ann">@UI.lineItem</span>: [{ position: <span class="num">10</span> }]
+  <span class="kw">key</span> SalesOrder,
+  <span class="ann">@UI.lineItem</span>: [{ position: <span class="num">20</span> }]
+      Customer,
+  <span class="ann">@UI.lineItem</span>: [{ position: <span class="num">30</span> }]
+      NetAmount,
+      Currency,
+  <span class="ann">@UI.lineItem</span>: [{ position: <span class="num">40</span> }]
+      CreationDate,
+      _Items : <span class="kw">redirected to composition child</span> <span class="type">ZC_SalesOrderItemList</span>
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 10: PATTERNS ===== -->
+<section class="section" id="s10">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2>Common Patterns & Recipes</h2>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Value Help View Pattern</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="ann">@ObjectModel.dataCategory</span>: <span class="str">#VALUE_HELP</span>
+<span class="ann">@Search.searchable</span>: <span class="kw">true</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZC_MaterialVH</span>
+  <span class="kw">as select from</span> <span class="type">mara</span> <span class="kw">as</span> M
+  <span class="kw">left outer join</span> <span class="type">makt</span> <span class="kw">as</span> T
+    <span class="kw">on</span>  T.matnr = M.matnr
+    <span class="kw">and</span> T.spras = $session.system_language
+{
+  <span class="ann">@ObjectModel.text.element</span>: [<span class="str">'MaterialName'</span>]
+  <span class="ann">@Search.defaultSearchElement</span>: <span class="kw">true</span>
+  <span class="kw">key</span> M.matnr   <span class="kw">as</span> <span class="alias">Material</span>,
+
+  <span class="ann">@Semantics.text</span>: <span class="kw">true</span>
+  <span class="ann">@Search.defaultSearchElement</span>: <span class="kw">true</span>
+      T.maktx   <span class="kw">as</span> <span class="alias">MaterialName</span>,
+
+      M.mtart   <span class="kw">as</span> <span class="alias">MaterialType</span>,
+      M.matkl   <span class="kw">as</span> <span class="alias">MaterialGroup</span>,
+      M.meins   <span class="kw">as</span> <span class="alias">BaseUnit</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Text Association Pattern (Language-Dependent Texts)</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="cmt">-- In Basic View: reference text CDS view</span>
+<span class="ann">@ObjectModel.text.association</span>: <span class="str">'_MaterialText'</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZI_MaterialBasic</span>
+  <span class="kw">as select from</span> <span class="type">mara</span>
+  <span class="kw">association [0..*] to</span> <span class="type">ZI_MaterialText</span> <span class="kw">as</span> _MaterialText
+    <span class="kw">on</span> $projection.Material = _MaterialText.Material
+{
+  <span class="ann">@ObjectModel.text.association</span>: <span class="str">'_MaterialText'</span>
+  <span class="kw">key</span> matnr   <span class="kw">as</span> <span class="alias">Material</span>,
+      mtart   <span class="kw">as</span> <span class="alias">MaterialType</span>,
+      _MaterialText
+}
+
+<span class="cmt">-- Text View</span>
+<span class="ann">@ObjectModel.dataCategory</span>: <span class="str">#TEXT</span>
+<span class="kw">define view entity</span> <span class="alias">ZI_MaterialText</span>
+  <span class="kw">as select from</span> <span class="type">makt</span>
+{
+  <span class="kw">key</span> matnr   <span class="kw">as</span> <span class="alias">Material</span>,
+  <span class="ann">@Semantics.language</span>: <span class="kw">true</span>
+  <span class="kw">key</span> spras   <span class="kw">as</span> <span class="alias">Language</span>,
+  <span class="ann">@Semantics.text</span>: <span class="kw">true</span>
+      maktx   <span class="kw">as</span> <span class="alias">MaterialDescription</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Extending Standard CDS Views (Custom Fields)</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="cmt">-- In S/4HANA Public Cloud: use Custom Fields & Logic (BAS/Fiori)</span>
+<span class="cmt">-- For key user extensions, use @AbapCatalog.viewEnhancementCategory</span>
+
+<span class="cmt">-- ABAP CDS Extension (on-premise/private cloud)</span>
+<span class="kw">extend view entity</span> <span class="type">I_SalesOrder</span>
+  <span class="kw">with</span> <span class="alias">ZEX_SalesOrder</span>
+{
+  SalesOrder.zz1_custom_field  <span class="kw">as</span> <span class="alias">CustomField</span>
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Reading CDS Views from ABAP</span><span class="lang-tag">ABAP</span></div>
+      <pre>
+<span class="cmt">" Direct SELECT — most common</span>
+<span class="kw">SELECT</span> SalesOrder, Customer, NetAmount, Currency
+  <span class="kw">FROM</span> <span class="type">ZC_SalesOrderList</span>
+  <span class="kw">WHERE</span> CreationDate >= @sy-datum
+  <span class="kw">ORDER BY</span> SalesOrder
+  <span class="kw">INTO TABLE</span> @DATA(lt_orders).
+
+<span class="cmt">" EML (Entity Manipulation Language) — RAP</span>
+<span class="kw">READ ENTITIES OF</span> <span class="type">ZR_SalesOrderTP</span>
+  <span class="kw">ENTITY</span> SalesOrder
+  <span class="kw">ALL FIELDS WITH</span>
+  <span class="kw">VALUE</span> #( ( SalesOrder = '0000000001' ) )
+  <span class="kw">RESULT DATA</span>(lt_result).
+
+<span class="cmt">" Using CDS in ABAP Unit Tests</span>
+<span class="kw">CLASS</span> ltc_cds_test <span class="kw">DEFINITION FOR TESTING</span>
+  <span class="kw">RISK LEVEL</span> harmless <span class="kw">DURATION</span> short.
+  <span class="kw">PRIVATE SECTION</span>.
+    <span class="kw">CLASS-DATA</span>: environment <span class="kw">TYPE REF TO</span> if_cds_test_environment.
+    <span class="kw">CLASS-METHODS</span>: class_setup.
+    <span class="kw">METHODS</span>: test_basic_scenario <span class="kw">FOR TESTING</span>.
+<span class="kw">ENDCLASS</span>.
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 11: RAP ===== -->
+<section class="section" id="s11">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <h2>CDS in RAP — ABAP RESTful Application Programming</h2>
+    </div>
+
+    <div class="prose"><p>RAP uses CDS as its foundation. Every RAP application follows the same layered CDS structure, extended with <strong>Behavior Definitions</strong> and <strong>Behavior Implementations</strong>.</p></div>
+
+    <div class="code-block">
+      <div class="code-header"><span>RAP Root BO View (with UUID key)</span><span class="lang-tag">DDLS</span></div>
+      <pre>
+<span class="ann">@AccessControl.authorizationCheck</span>: <span class="str">#CHECK</span>
+<span class="ann">@Metadata.ignorePropagatedAnnotations</span>: <span class="kw">true</span>
+
+<span class="kw">define view entity</span> <span class="alias">ZR_SalesOrderTP</span>
+  <span class="kw">as select from</span> <span class="type">zsalesorder</span> <span class="kw">as</span> SalesOrder
+
+  <span class="kw">composition [0..*] of</span> <span class="type">ZR_SalesOrderItemTP</span> <span class="kw">as</span> _Items
+
+{
+  <span class="kw">key</span> SalesOrder.salesorderuuid        <span class="kw">as</span> <span class="alias">SalesOrderUUID</span>,   <span class="cmt">-- UUID key</span>
+      SalesOrder.salesordernumber       <span class="kw">as</span> <span class="alias">SalesOrderNumber</span>,
+      SalesOrder.customernumber         <span class="kw">as</span> <span class="alias">Customer</span>,
+      SalesOrder.netamount              <span class="kw">as</span> <span class="alias">NetAmount</span>,
+      SalesOrder.currency               <span class="kw">as</span> <span class="alias">Currency</span>,
+
+  <span class="cmt">-- Admin fields for optimistic locking</span>
+      <span class="ann">@Semantics.systemDateTime.createdAt</span>: <span class="kw">true</span>
+      SalesOrder.createdat              <span class="kw">as</span> <span class="alias">CreatedAt</span>,
+      <span class="ann">@Semantics.systemDateTime.lastChangedAt</span>: <span class="kw">true</span>
+      SalesOrder.lastchangedat          <span class="kw">as</span> <span class="alias">LastChangedAt</span>,
+      <span class="ann">@Semantics.user.localInstanceLastChangedBy</span>: <span class="kw">true</span>
+      SalesOrder.lastchangedby          <span class="kw">as</span> <span class="alias">LastChangedBy</span>,
+
+      _Items
+}
+</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Behavior Definition (BDEF)</span><span class="lang-tag">BDEF</span></div>
+      <pre>
+<span class="kw">managed implementation in class</span> <span class="type">zbp_r_salesordertp</span> <span class="kw">unique</span>;
+<span class="kw">strict</span> ( <span class="num">2</span> );
+<span class="kw">with draft</span>;
+
+<span class="kw">define behavior for</span> <span class="type">ZR_SalesOrderTP</span> <span class="kw">alias</span> SalesOrder
+<span class="kw">persistent table</span> <span class="type">zsalesorder</span>
+<span class="kw">draft table</span> <span class="type">zsalesorder_d</span>
+<span class="kw">lock master total etag</span> LastChangedAt
+<span class="kw">authorization master (global)</span>
+<span class="kw">etag master</span> LastChangedAt
+{
+  <span class="cmt">-- Standard CRUD operations</span>
+  <span class="kw">create</span>;
+  <span class="kw">update</span>;
+  <span class="kw">delete</span>;
+
+  <span class="cmt">-- Draft handling</span>
+  <span class="kw">draft action</span> Edit;
+  <span class="kw">draft action</span> Activate optimistic;
+  <span class="kw">draft action</span> Discard;
+  <span class="kw">draft action</span> Resume;
+  <span class="kw">draft determine action</span> Prepare;
+
+  <span class="cmt">-- Custom actions</span>
+  <span class="kw">action</span> SubmitOrder <span class="kw">result</span> [<span class="num">1</span>] $self;
+  <span class="kw">action</span> CancelOrder;
+
+  <span class="cmt">-- Field validations</span>
+  <span class="kw">validation</span> ValidateCustomer <span class="kw">on save</span> { <span class="kw">create</span>; <span class="kw">field</span> Customer; }
+  <span class="kw">validation</span> ValidateNetAmount <span class="kw">on save</span> { <span class="kw">field</span> NetAmount; }
+
+  <span class="cmt">-- Determinations (auto-set fields)</span>
+  <span class="kw">determination</span> SetSalesOrderNumber <span class="kw">on save</span> { <span class="kw">create</span>; }
+
+  <span class="cmt">-- Composition</span>
+  <span class="kw">association</span> _Items { <span class="kw">create</span>; <span class="kw">with draft</span>; }
+
+  <span class="cmt">-- Field control</span>
+  <span class="kw">field</span> (readonly) SalesOrderNumber, CreatedAt, LastChangedAt;
+  <span class="kw">field</span> (mandatory) Customer, NetAmount;
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 12: PERFORMANCE ===== -->
+<section class="section" id="s12">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">12</span>
+      <h2>Performance, Debugging & Best Practices</h2>
+    </div>
+
+    <div class="cards">
+      <div class="card blue">
+        <div class="card-icon">⚡</div>
+        <h3>Push Down to DB</h3>
+        <p>Avoid reading CDS views into ABAP and then filtering. Use WHERE clauses directly in SELECT to leverage HANA's push-down optimization.</p>
+      </div>
+      <div class="card green">
+        <div class="card-icon">🔑</div>
+        <h3>Buffer & Index</h3>
+        <p>Ensure DB table indexes align with your CDS WHERE/JOIN fields. Use SE14 to analyze table indices. Add client field first in WHERE.</p>
+      </div>
+      <div class="card amber">
+        <div class="card-icon">🔗</div>
+        <h3>Association vs JOIN</h3>
+        <p>Prefer associations over JOINs when the related data isn't always needed. Associations are lazy — they only execute when navigated.</p>
+      </div>
+      <div class="card pink">
+        <div class="card-icon">📊</div>
+        <h3>Use EXPLAIN PLAN</h3>
+        <p>In ADT, use CDS Analyzer tool (Ctrl+Shift+A) to see expanded SQL, active annotations, and association traversal paths.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>CDS View Debugging Tools in ADT</span><span class="lang-tag">Reference</span></div>
+      <pre>
+<span class="cmt">-- 1. CDS Analyzer (ADT): Right-click on CDS → Open With → CDS Analyzer</span>
+<span class="cmt">   Shows: SQL rendering, annotation propagation, where-used list</span>
+
+<span class="cmt">-- 2. Show SQL in ADT: Right-click CDS → Show SQL</span>
+<span class="cmt">   Copy the SQL and run in HANA Studio/DBACOCKPIT for explain plan</span>
+
+<span class="cmt">-- 3. CDS Entity Tester: F8 on CDS view in ADT</span>
+<span class="cmt">   Run with parameters, filter fields inline</span>
+
+<span class="cmt">-- 4. /IWFND/ERROR_LOG — OData error log</span>
+<span class="cmt">-- 5. /IWFND/TRACES — Full OData request/response trace</span>
+<span class="cmt">-- 6. ST05 — SQL trace for CDS performance analysis</span>
+
+<span class="cmt">-- Common pitfalls:</span>
+<span class="cmt">   ✗ LEFT JOIN on large tables without WHERE conditions (full table scans)</span>
+<span class="cmt">   ✗ Missing @Semantics on currency/quantity fields (Fiori will break)</span>
+<span class="cmt">   ✗ @AccessControl.authorizationCheck: #NOT_REQUIRED in production</span>
+<span class="cmt">   ✗ Using SELECT * from CDS in ABAP (always select specific fields)</span>
+<span class="cmt">   ✗ Circular association paths (causes runtime errors)</span>
+<span class="cmt">   ✗ Too many levels of CDS stacking (> 5-6 layers = performance hit)</span>
+</pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>Tool / Transaction</th><th>Purpose</th></tr>
+        <tr><td><code>ADT → CDS Analyzer</code></td><td>Inspect annotations, SQL, associations of any CDS view</td></tr>
+        <tr><td><code>ST05</code></td><td>SQL trace — analyze CDS-generated SQL and execution time</td></tr>
+        <tr><td><code>DBACOCKPIT → SQL</code></td><td>Run CDS SQL directly with EXPLAIN PLAN on HANA</td></tr>
+        <tr><td><code>/IWFND/MAINT_SERVICE</code></td><td>Register & manage OData V2 services from @OData.publish</td></tr>
+        <tr><td><code>/IWFND/ERROR_LOG</code></td><td>OData service error log</td></tr>
+        <tr><td><code>/IWFND/TRACES</code></td><td>Full HTTP/OData trace for debugging Gateway services</td></tr>
+        <tr><td><code>SE11 → View</code></td><td>Check generated SQL view for classic CDS Views (not View Entities)</td></tr>
+        <tr><td><code>SEGW</code></td><td>Gateway service builder for manual OData V2 enhancements</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 13: ROADMAP ===== -->
+<section class="section" id="s13">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-num">13</span>
+      <h2>Learning Roadmap</h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">W1</div>
+        <div class="step-content">
+          <h4>Foundations — Syntax & Basic Views</h4>
+          <p>Create Basic CDS Views on VBAK, VBAP, MARA, LFA1. Practice JOINs, CASE, CAST, COALESCE. Learn @EndUserText, @AbapCatalog, @Semantics annotations. Test with F8 in ADT.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">W2</div>
+        <div class="step-content">
+          <h4>Associations & VDM Layering</h4>
+          <p>Build a 3-layer VDM stack (Basic → Composite → Consumption). Define associations, expose via field list. Practice path expressions in consumption views. Create Value Help views.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">W3</div>
+        <div class="step-content">
+          <h4>Annotations Deep Dive + OData V2</h4>
+          <p>Add @OData.publish: true to a consumption view. Explore in /IWFND/MAINT_SERVICE. Use Postman to call the OData endpoint. Add @Consumption.filter, @Search annotations.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">W4</div>
+        <div class="step-content">
+          <h4>Authorization + Parameterized Views</h4>
+          <p>Write a DCL file with pfcg_auth. Test with different user roles. Create a parameterized view for date-effective stock. Call it from ABAP SELECT and verify parameter passing.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">W5</div>
+        <div class="step-content">
+          <h4>RAP — Managed BO with CDS</h4>
+          <p>Create a full managed RAP BO: custom Z table → Root CDS View Entity → Behavior Definition → Behavior Implementation → Fiori Elements List Report + Object Page.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">W6</div>
+        <div class="step-content">
+          <h4>Analytics CDS + S/4HANA Extensions</h4>
+          <p>Build an Analytical Query (CUBE view). Expose for Embedded Analytics. Practice extending standard CDS views. Use CDS in CPI iFlow ABAP Mapping calls or as source for BW extraction.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <strong>🎯 Key Practice Projects for Your Context</strong>
+      Given your work on S/4HANA Public Cloud (E-Invoice/E-Waybill), practice: (1) CDS over VBRK/VBRP for billing document extraction, (2) CDS with transportation partner fields (LIPS/VTTK/VTTS), (3) RAP BOs for custom business objects in Public Cloud, (4) Analytical CDS for GST reporting views combining FI/SD data.
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span style="color: var(--accent)">SAP ABAP CDS Views</span> &nbsp;·&nbsp; Expert Reference Guide &nbsp;·&nbsp; S/4HANA & BTP &nbsp;·&nbsp; 2024–2025
+</footer>
+
+<script>
+  // Smooth scroll for TOC links
+  document.querySelectorAll('.toc a').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Highlight active section
+  const sections = document.querySelectorAll('.section');
+  const tocLinks = document.querySelectorAll('.toc a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(l => l.style.color = '');
+        const active = document.querySelector(`.toc a[href="#${entry.target.id}"]`);
+        if (active) {
+          active.style.color = 'var(--accent)';
+          active.style.borderBottomColor = 'var(--accent)';
+        }
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
